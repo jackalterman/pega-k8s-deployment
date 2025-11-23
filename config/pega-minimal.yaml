@@ -1,0 +1,328 @@
+# Pega Platform 25.1 - Values for Docker Desktop Kubernetes
+# Based on: https://github.com/pegasystems/pega-helm-charts/blob/master/charts/pega/values.yaml
+
+---
+# Enter your Kubernetes provider: k8s, openshift, eks, gke, aks, pks
+provider: "k8s"
+
+# Specify actions to execute: install, deploy, install-deploy, upgrade, upgrade-deploy
+actions:
+  execute: "install-deploy"
+
+# JDBC Configuration - Update with your database details
+jdbc:
+  # Database type: postgres, oracle, mssql, db2, db2zos
+  databaseType: "postgres"
+  
+  # JDBC URL - Use host.docker.internal for Docker Desktop
+  url: "jdbc:postgresql://host.docker.internal:5432/pega"
+  
+  # Driver details
+  driverClass: "org.postgresql.Driver"
+  driverUri: ""
+  
+  # Connection properties
+  connectionProperties: "socketTimeout=120"
+  
+  # Database credentials - REQUIRED: Update these
+  username: "pega"
+  password: "pega"
+  
+  # Database schemas
+  rulesSchema: "rules"
+  dataSchema: "data"
+  customerDataSchema: ""
+
+# Docker image configuration
+docker:
+  # Docker registry configuration
+  registry:
+    url: "https://pega-docker.downloads.pega.com"
+    # REQUIRED: Update with your Pega credentials
+    username: "YOUR_PEGA_USERNAME"
+    password: "YOUR_PEGA_PASSWORD"
+    
+  # Pega images
+  pega:
+    image: "platform/pega:25.1.0"
+  
+  # Installer image
+  installer:
+    image: "platform/installer:25.1.0"
+
+# Ingress configuration
+ingress:
+  domain: "localhost"
+  # Enable TLS if needed
+  tls:
+    enabled: false
+
+# Deployment name
+deploymentName: "pega"
+
+# Installer configuration
+installer:
+  # Installer image details
+  image: "platform/installer:25.1.0"
+  
+  # Admin password for initial install
+  adminPassword: "install"
+  
+  # Install environment data (first install only)
+  installEnvironmentData: true
+  
+  # Bypass loading engine classes (optional)
+  bypassLoadEngineClasses: false
+  
+  # Resource allocations
+  resources:
+    requests:
+      cpu: 1
+      memory: "2Gi"
+    limits:
+      cpu: 2
+      memory: "4Gi"
+
+# Tier configuration
+tier:
+  # Web Tier - User Interface
+  - name: "web"
+    # Node type for this tier
+    nodeType: "WebUser"
+    
+    # Number of replicas
+    replicas: 1
+    
+    # Requestor configuration
+    requestor:
+      passivationTimeSec: 900
+    
+    # Java heap settings
+    javaOpts: ""
+    
+    # Resource allocation
+    resources:
+      requests:
+        cpu: 1
+        memory: "4Gi"
+      limits:
+        cpu: 2
+        memory: "8Gi"
+    
+    # Service configuration
+    service:
+      # For Docker Desktop, use LoadBalancer for localhost access
+      httpEnabled: true
+      port: 80
+      targetPort: 8080
+      # ServiceType: LoadBalancer for Docker Desktop, NodePort for others
+      serviceType: "LoadBalancer"
+      
+      # Annotations (optional)
+      annotations: {}
+    
+    # Ingress configuration for this tier
+    ingress:
+      enabled: true
+      pathType: "Prefix"
+    
+    # Liveness probe
+    livenessProbe:
+      initialDelaySeconds: 300
+      timeoutSeconds: 20
+      periodSeconds: 30
+      successThreshold: 1
+      failureThreshold: 3
+    
+    # Readiness probe
+    readinessProbe:
+      initialDelaySeconds: 300
+      timeoutSeconds: 20
+      periodSeconds: 30
+      successThreshold: 1
+      failureThreshold: 3
+    
+    # Startup probe
+    startupProbe:
+      initialDelaySeconds: 0
+      timeoutSeconds: 5
+      periodSeconds: 10
+      successThreshold: 1
+      failureThreshold: 30
+    
+    # Horizontal Pod Autoscaler
+    hpa:
+      enabled: false
+    
+    # Pod disruption budget
+    pdb:
+      enabled: false
+  
+  # Optional: Batch Tier for background processing
+  # Uncomment to enable
+  # - name: "batch"
+  #   nodeType: "BackgroundProcessing,Search,Batch,RealTime,Custom1,Custom2,Custom3,Custom4,Custom5,BIX"
+  #   replicas: 1
+  #   requestor:
+  #     passivationTimeSec: 900
+  #   resources:
+  #     requests:
+  #       cpu: 1
+  #       memory: "2Gi"
+  #     limits:
+  #       cpu: 2
+  #       memory: "4Gi"
+  #   service:
+  #     httpEnabled: false
+  #   hpa:
+  #     enabled: false
+  
+  # Optional: Stream Tier for messaging
+  # Uncomment to enable
+  # - name: "stream"
+  #   nodeType: "Stream"
+  #   replicas: 1
+  #   resources:
+  #     requests:
+  #       cpu: 500m
+  #       memory: "2Gi"
+  #     limits:
+  #       cpu: 1
+  #       memory: "4Gi"
+  #   service:
+  #     httpEnabled: false
+  #   hpa:
+  #     enabled: false
+
+# Pega search configuration
+pegasearch:
+  # Use internal search (embedded in pods)
+  internalSearch: true
+  
+  # Or use external SRS if deployed
+  # externalSearchService: "http://pega-search.pegabackingservices.svc.cluster.local"
+  externalURL: ""
+  
+  # Image for internal search
+  image: "platform/search:25.1.0"
+
+# Hazelcast configuration (distributed caching)
+hazelcast:
+  enabled: true
+  # Client-server mode (set to true for external Hazelcast)
+  clusteringServiceEnabled: false
+  replicas: 1
+  resources:
+    requests:
+      cpu: 500m
+      memory: "1Gi"
+    limits:
+      cpu: 1
+      memory: "2Gi"
+
+# Stream (Kafka) configuration
+stream:
+  enabled: false
+  # Configure if using stream tier
+  # bootstrapServer: ""
+  # securityProtocol: "PLAINTEXT"
+
+# Cassandra (external decision data store)
+cassandra:
+  enabled: false
+
+# External services
+externalized:
+  # Cassandra
+  cassandra:
+    enabled: false
+  # Kafka
+  kafka:
+    enabled: false
+
+# Diagnostic user credentials
+pegaDiagnosticUser: ""
+pegaDiagnosticPassword: ""
+
+# RASP (Runtime Application Self-Protection)
+rasp:
+  # Action: DISABLE, IGNORE, WARN, BLOCK, ERROR, EXIT
+  action: "WARN"
+
+# Upgrade specific settings
+upgrade:
+  # Upgrade type: out-of-place, zero-downtime, custom
+  upgradeType: "out-of-place"
+  
+  # Target schemas for upgrade
+  targetRulesSchema: ""
+  targetDataSchema: ""
+  
+  # Kube API server (required for AKS/PKS)
+  kube-apiserver:
+    serviceHost: ""
+    httpsServicePort: ""
+
+# Custom configurations
+# Pega prconfig overrides
+custom:
+  # Add custom prconfig settings here
+  # prconfig: |
+  #   database/databases/PegaRULES/defaultSchema=rules
+  #   database/databases/PegaDATA/defaultSchema=data
+
+# Volumes configuration
+volumes:
+  # For stream tier (if enabled)
+  # stream:
+  #   storageClassName: "hostpath"
+  #   size: "10Gi"
+
+# Security context
+securityContext:
+  # Pod security context
+  podSecurityContext: {}
+  # Container security context
+  containerSecurityContext: {}
+
+# Service account
+serviceAccount:
+  # Create service account
+  create: true
+
+# Image pull policy
+imagePullPolicy: "IfNotPresent"
+
+# Image pull secrets (alternative to docker.registry credentials)
+# imagePullSecretNames: []
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {}
+
+# Global JVM arguments
+# globalJVMArgs: ""
+
+# Utility images
+utilityImages:
+  busybox:
+    image: "busybox:1.31.0"
+    imagePullPolicy: "IfNotPresent"
+  k8s_wait_for:
+    image: "pegasystems/k8s-wait-for"
+    imagePullPolicy: "IfNotPresent"
+
+# Compressed configurations
+# Set to true if using compressed config files
+compressedConfigurations: false
+
+# Monitoring
+# Prometheus endpoint
+monitoring:
+  prometheus:
+    enabled: false

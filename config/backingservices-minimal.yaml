@@ -1,0 +1,171 @@
+# Pega Backing Services - Values for Docker Desktop Kubernetes
+# Based on: https://github.com/pegasystems/pega-helm-charts/blob/master/charts/backingservices/values.yaml
+
+---
+global:
+  # Kubernetes provider
+  provider: "k8s"
+  
+  # Actions to execute
+  actions:
+    execute: "deploy"
+
+# Search and Reporting Service (SRS)
+srs:
+  enabled: true
+  
+  # Deployment name
+  deploymentName: "pega-search"
+  
+  # SRS Runtime configuration
+  srsRuntime:
+    # Number of replicas
+    replicaCount: 1
+    
+    # SRS Docker image
+    # Format: platform-services/search-n-reporting-service:TAG
+    srsImage: "YOUR_SRS_IMAGE:TAG"
+    
+    # Image pull secrets (optional)
+    imagePullSecretNames: []
+    
+    # Image pull policy
+    imagePullPolicy: "IfNotPresent"
+    
+    # Resource allocation
+    resources:
+      requests:
+        cpu: 500m
+        memory: "2Gi"
+      limits:
+        cpu: 1
+        memory: "3Gi"
+    
+    # Service configuration
+    serviceType: "ClusterIP"
+    
+    # Environment variables
+    env:
+      # Authentication between SRS and Pega
+      AuthEnabled: false
+      
+      # Public Key URL (if auth enabled)
+      PublicKeyURL: ""
+      
+      # Elasticsearch configuration
+      # Use internal if provisioning, or external URL
+      # ELASTICSEARCH_URL: ""
+      
+      # JVM settings
+      MINIMUM_HEAP: "1024m"
+      MAXIMUM_HEAP: "2048m"
+      INITIAL_HEAP: "1024m"
+  
+  # SRS Storage configuration
+  srsStorage:
+    # Provision internal Elasticsearch cluster
+    provisionInternalESCluster: true
+    
+    # Or use external Elasticsearch
+    requireInternetAccess: false
+    
+    # External Elasticsearch configuration (if not using internal)
+    # domain: ""
+    # port: 9200
+    # protocol: "https"
+    # basicAuthentication:
+    #   enabled: false
+    #   username: ""
+    #   password: ""
+    # awsIAM: false
+    # set esCredentialsSecretRef if using k8s secret for ES credentials
+    # esCredentialsSecretRef: ""
+
+# Elasticsearch Configuration
+# Only used if srs.srsStorage.provisionInternalESCluster is true
+elasticsearch:
+  enabled: true
+  
+  # Elasticsearch version - IMPORTANT for K8s 1.25+
+  # Use 7.17.3 or later for Docker Desktop
+  imageTag: "7.17.3"
+  
+  # Cluster configuration
+  clusterName: "pega-search-elasticsearch"
+  nodeGroup: "master"
+  
+  # Number of replicas
+  replicas: 1
+  minimumMasterNodes: 1
+  
+  # Anti-affinity setting
+  antiAffinity: "soft"
+  
+  # Java heap size
+  esJavaOpts: "-Xmx1g -Xms1g"
+  
+  # Resource allocation
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "2Gi"
+    limits:
+      cpu: "1"
+      memory: "2Gi"
+  
+  # Volume claim template
+  volumeClaimTemplate:
+    accessModes: ["ReadWriteOnce"]
+    # For Docker Desktop, use hostpath storage class
+    storageClassName: "hostpath"
+    resources:
+      requests:
+        storage: "10Gi"
+  
+  # Elasticsearch configuration
+  esConfig:
+    elasticsearch.yml: |
+      xpack.security.enabled: false
+      xpack.security.transport.ssl.enabled: false
+  
+  # Service configuration
+  service:
+    type: "ClusterIP"
+    port: 9200
+  
+  # HTTP port
+  httpPort: 9200
+  
+  # Transport port
+  transportPort: 9300
+  
+  # Persistence
+  persistence:
+    enabled: true
+
+# Kibana (optional)
+# For debugging and managing Elasticsearch
+kibana:
+  enabled: false
+  
+  # If enabling Kibana for troubleshooting:
+  # imageTag: "7.17.3"
+  # 
+  # elasticsearchHosts: "http://pega-search-elasticsearch-master:9200"
+  # 
+  # service:
+  #   type: "LoadBalancer"  # For Docker Desktop access
+  #   port: 5601
+  # 
+  # resources:
+  #   requests:
+  #     cpu: "200m"
+  #     memory: "512Mi"
+  #   limits:
+  #     cpu: "500m"
+  #     memory: "1Gi"
+  # 
+  # kibanaConfig:
+  #   kibana.yml: |
+  #     server.host: "0.0.0.0"
+  #     elasticsearch.url: http://pega-search-elasticsearch-master:9200

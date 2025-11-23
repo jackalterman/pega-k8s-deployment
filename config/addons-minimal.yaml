@@ -1,0 +1,180 @@
+# Pega Addons - Values for Docker Desktop Kubernetes
+# Based on: https://github.com/pegasystems/pega-helm-charts/blob/master/charts/addons/values.yaml
+
+---
+# Traefik Ingress Controller
+# Traefik acts as a reverse proxy and load balancer
+traefik:
+  enabled: true
+  
+  # RBAC configuration
+  rbac:
+    enabled: true
+  
+  # Service configuration
+  service:
+    # Use LoadBalancer for Docker Desktop (provides localhost access)
+    type: "LoadBalancer"
+  
+  # Ports configuration
+  ports:
+    web:
+      port: 80
+      exposedPort: 80
+    websecure:
+      port: 443
+      exposedPort: 443
+  
+  # Resource limits
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "200Mi"
+    limits:
+      cpu: "500m"
+      memory: "500Mi"
+  
+  # Additional configuration
+  additionalArguments:
+    - "--ping"
+    - "--accesslog"
+    - "--log.level=INFO"
+  
+  # TLS configuration (optional)
+  tlsOptions: {}
+
+# AWS Load Balancer Controller
+# Not needed for Docker Desktop
+aws-load-balancer-controller:
+  enabled: false
+
+# Azure Application Gateway Ingress Controller
+# Not needed for Docker Desktop
+ingress-azure:
+  enabled: false
+  # If you're deploying on AKS, set this to true and configure:
+  # appgw:
+  #   applicationGatewayID: ""
+  #   subnetID: ""
+  # armAuth:
+  #   type: "servicePrincipal"
+  #   secretJSON: ""
+
+# EFK Stack Configuration
+# EFK provides logging: Elasticsearch, Fluentd, Kibana
+# Set deploy_efk to true to enable the stack
+deploy_efk: &deploy_efk false
+
+# Elasticsearch
+elasticsearch:
+  enabled: *deploy_efk
+  # Elasticsearch configuration
+  # replicas: 1
+  # minimumMasterNodes: 1
+  # antiAffinity: "soft"
+  # esJavaOpts: "-Xmx512m -Xms512m"
+  # resources:
+  #   requests:
+  #     cpu: "100m"
+  #     memory: "512M"
+  #   limits:
+  #     cpu: "1000m"
+  #     memory: "1Gi"
+  # volumeClaimTemplate:
+  #   accessModes: ["ReadWriteOnce"]
+  #   storageClassName: "hostpath"  # Docker Desktop storage class
+  #   resources:
+  #     requests:
+  #       storage: "10Gi"
+
+# Kibana
+kibana:
+  enabled: *deploy_efk
+  # Kibana configuration
+  # elasticsearchHosts: "http://elasticsearch-master:9200"
+  # service:
+  #   type: "LoadBalancer"  # For Docker Desktop access
+  # resources:
+  #   requests:
+  #     cpu: "100m"
+  #     memory: "256Mi"
+  #   limits:
+  #     cpu: "500m"
+  #     memory: "512Mi"
+  # ingress:
+  #   enabled: true
+  #   hosts:
+  #     - host: "kibana.local"
+  #       paths:
+  #         - path: /
+
+# Fluentd Elasticsearch
+fluentd-elasticsearch:
+  enabled: *deploy_efk
+  # Fluentd configuration
+  # elasticsearch:
+  #   hosts: ["elasticsearch-master:9200"]
+  # resources:
+  #   requests:
+  #     cpu: "100m"
+  #     memory: "128Mi"
+  #   limits:
+  #     cpu: "500m"
+  #     memory: "512Mi"
+
+# Metrics Server
+# For resource metrics (CPU/Memory) collection
+# Set to true for Docker Desktop
+metrics-server:
+  enabled: true
+  
+  # Arguments for metrics-server
+  args:
+    - --kubelet-insecure-tls
+    - --kubelet-preferred-address-types=InternalIP
+  
+  # Resource limits
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "200Mi"
+    limits:
+      cpu: "200m"
+      memory: "400Mi"
+
+# Prometheus Operator
+# For monitoring and alerting
+prometheus-operator:
+  enabled: false
+  # If enabling Prometheus:
+  # prometheus:
+  #   prometheusSpec:
+  #     resources:
+  #       requests:
+  #         cpu: "200m"
+  #         memory: "512Mi"
+  #       limits:
+  #         cpu: "1"
+  #         memory: "2Gi"
+  # grafana:
+  #   enabled: true
+  #   service:
+  #     type: "LoadBalancer"  # For Docker Desktop access
+
+# Grafana (standalone)
+# For metrics visualization
+grafana:
+  enabled: false
+  # If enabling Grafana:
+  # service:
+  #   type: "LoadBalancer"  # For Docker Desktop access
+  # adminPassword: "admin"
+  # datasources:
+  #   datasources.yaml:
+  #     apiVersion: 1
+  #     datasources:
+  #       - name: Prometheus
+  #         type: prometheus
+  #         url: http://prometheus-server
+  #         access: proxy
+  #         isDefault: true
