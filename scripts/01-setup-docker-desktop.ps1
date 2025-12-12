@@ -18,7 +18,7 @@ try {
         Write-Host "1. Open Docker Desktop" -ForegroundColor Yellow
         Write-Host "2. Go to Settings → Kubernetes" -ForegroundColor Yellow
         Write-Host "3. Check 'Enable Kubernetes'" -ForegroundColor Yellow
-        Write-Host "4. Click 'Apply & Restart'" -ForegroundColor Yellow
+        Write-Host "4. Click 'Apply and Restart'" -ForegroundColor Yellow
         exit 1
     }
     Write-Host "✓ Docker Desktop is running" -ForegroundColor Green
@@ -39,7 +39,7 @@ try {
         Write-Host "1. Open Docker Desktop" -ForegroundColor Yellow
         Write-Host "2. Go to Settings → Kubernetes" -ForegroundColor Yellow
         Write-Host "3. Check 'Enable Kubernetes'" -ForegroundColor Yellow
-        Write-Host "4. Click 'Apply & Restart'" -ForegroundColor Yellow
+        Write-Host "4. Click 'Apply and Restart'" -ForegroundColor Yellow
         Write-Host "5. Wait for Kubernetes to start (green indicator)" -ForegroundColor Yellow
         exit 1
     }
@@ -89,7 +89,7 @@ Write-Host "To adjust resources:" -ForegroundColor Yellow
 Write-Host "1. Open Docker Desktop" -ForegroundColor Yellow
 Write-Host "2. Go to Settings → Resources" -ForegroundColor Yellow
 Write-Host "3. Adjust CPUs, Memory, and Disk" -ForegroundColor Yellow
-Write-Host "4. Click 'Apply & Restart'" -ForegroundColor Yellow
+Write-Host "4. Click 'Apply and Restart'" -ForegroundColor Yellow
 
 Write-Host ""
 Write-Host "=========================================" -ForegroundColor Green

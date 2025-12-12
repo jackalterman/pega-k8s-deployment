@@ -16,15 +16,19 @@ srs:
   
   # Deployment name
   deploymentName: "pega-search"
+
+  busybox:
+    image: "alpine:3.16.0"
+    imagePullPolicy: "IfNotPresent"
   
   # SRS Runtime configuration
   srsRuntime:
     # Number of replicas
-    replicaCount: 1
+    replicaCount: 2
     
     # SRS Docker image
     # Format: platform-services/search-n-reporting-service:TAG
-    srsImage: "YOUR_SRS_IMAGE:TAG"
+    srsImage: "pega-docker.downloads.pega.com/platform-services/search-n-reporting-service:1.41.0" #"pega-docker.downloads.pega.com/platform/search:25.1.0" #"YOUR_SRS_IMAGE:TAG"
     
     # Image pull secrets (optional)
     imagePullSecretNames: []
@@ -64,7 +68,7 @@ srs:
   # SRS Storage configuration
   srsStorage:
     # Provision internal Elasticsearch cluster
-    provisionInternalESCluster: true
+    provisionInternalESCluster: false
     
     # Or use external Elasticsearch
     requireInternetAccess: false
@@ -84,7 +88,7 @@ srs:
 # Elasticsearch Configuration
 # Only used if srs.srsStorage.provisionInternalESCluster is true
 elasticsearch:
-  enabled: true
+  enabled: false
   
   # Elasticsearch version - IMPORTANT for K8s 1.25+
   # Use 7.17.3 or later for Docker Desktop

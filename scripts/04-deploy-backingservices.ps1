@@ -8,7 +8,7 @@ Write-Host ""
 
 $NAMESPACE = "pegabackingservices"
 $RELEASE_NAME = "pega-backing"
-$CONFIG_FILE = "..\config\backingservices-minimal.yaml"
+$CONFIG_FILE = "..\config\backingservices-values.yaml" #"..\config\backingservices-minimal.yaml"
 
 # Check if kubectl is configured
 Write-Host "Checking Kubernetes connection..." -ForegroundColor Yellow
@@ -81,6 +81,7 @@ if ($releaseExists) {
         helm upgrade $RELEASE_NAME pega/backingservices `
             --namespace $NAMESPACE `
             --values $CONFIG_FILE `
+            --debug `
             --wait `
             --timeout 15m
         

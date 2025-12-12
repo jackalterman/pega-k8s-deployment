@@ -8,7 +8,7 @@ Write-Host ""
 
 $NAMESPACE = "pega"
 $RELEASE_NAME = "pega-platform"
-$CONFIG_FILE = "..\config\pega-minimal.yaml"
+$CONFIG_FILE = "..\config\pega-values.yaml" #"..\config\pega-minimal.yaml"
 
 # Check if kubectl is configured
 Write-Host "Checking Kubernetes connection..." -ForegroundColor Yellow
@@ -122,6 +122,7 @@ if ($releaseExists) {
         helm upgrade $RELEASE_NAME pega/pega `
             --namespace $NAMESPACE `
             --values $CONFIG_FILE `
+            --debug `
             --wait `
             --timeout 90m
         
@@ -152,6 +153,7 @@ if ($releaseExists) {
     helm install $RELEASE_NAME pega/pega `
         --namespace $NAMESPACE `
         --values $CONFIG_FILE `
+        --debug `
         --wait `
         --timeout 90m
     
